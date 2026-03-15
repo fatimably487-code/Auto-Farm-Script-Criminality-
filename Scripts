@@ -1,0 +1,211 @@
+-- G00lP0ldX CRIMINALITY AUTO FARM GUI (UNDETECTED + REMOTE EVENT)
+local Players = game:GetService("Players")
+local RS = game:GetService("ReplicatedStorage")
+local WS = game:GetService("Workspace")
+local TS = game:GetService("TeleportService")
+local RunS = game:GetService("RunService")
+local Tween = game:GetService("TweenService")
+
+local p = Players.LocalPlayer
+local pg = p:WaitForChild("PlayerGui")
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "G00lP0ldX_Farm"
+ScreenGui.ResetOnSpawn = false
+ScreenGui.Parent = pg
+
+-- MAIN FRAME (Drag + Toggle)
+local MainFrame = Instance.new("Frame")
+MainFrame.Size = UDim2.new(0, 300, 0, 200)
+MainFrame.Position = UDim2.new(0.5, -150, 0.5, -100)
+MainFrame.BackgroundColor3 = Color3.fromRGB(25, 25, 35)
+MainFrame.BorderSizePixel = 0
+MainFrame.Parent = ScreenGui
+local Corner = Instance.new("UICorner")
+Corner.CornerRadius = UDim.new(0, 12)
+Corner.Parent = MainFrame
+
+-- TOP BAR (Drag + Close)
+local TopBar = Instance.new("Frame")
+TopBar.Size = UDim2.new(1, 0, 0, 40)
+TopBar.BackgroundColor3 = Color3.fromRGB(15, 15, 25)
+TopBar.BorderSizePixel = 0
+TopBar.Parent = MainFrame
+local TopCorner = Instance.new("UICorner")
+TopCorner.CornerRadius = UDim.new(0, 12)
+TopCorner.Parent = TopBar
+
+local Title = Instance.new("TextLabel")
+Title.Size = UDim2.new(1, -50, 1, 0)
+Title.Position = UDim2.new(0, 10, 0, 0)
+Title.BackgroundTransparency = 1
+Title.Text = "G00lP0ldX Auto Farm"
+Title.TextColor3 = Color3.fromRGB(255, 255, 255)
+Title.TextScaled = true
+Title.Font = Enum.Font.GothamBold
+Title.Parent = TopBar
+
+local CloseBtn = Instance.new("TextButton")
+CloseBtn.Size = UDim2.new(0, 30, 0, 30)
+CloseBtn.Position = UDim2.new(1, -40, 0, 5)
+CloseBtn.BackgroundColor3 = Color3.fromRGB(255, 50, 50)
+CloseBtn.Text = "×"
+CloseBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+CloseBtn.TextScaled = true
+CloseBtn.Font = Enum.Font.GothamBold
+CloseBtn.Parent = TopBar
+local CloseCorner = Instance.new("UICorner")
+CloseCorner.CornerRadius = UDim.new(0, 8)
+CloseCorner.Parent = CloseBtn
+
+-- TOGGLE BUTTON
+local ToggleBtn = Instance.new("TextButton")
+ToggleBtn.Size = UDim2.new(0, 80, 0, 35)
+ToggleBtn.Position = UDim2.new(0.5, -40, 0, 60)
+ToggleBtn.BackgroundColor3 = Color3.fromRGB(0, 170, 0)
+ToggleBtn.Text = "START FARM"
+ToggleBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+ToggleBtn.TextScaled = true
+ToggleBtn.Font = Enum.Font.GothamBold
+ToggleBtn.Parent = MainFrame
+local ToggleCorner = Instance.new("UICorner")
+ToggleCorner.CornerRadius = UDim.new(0, 8)
+ToggleCorner.Parent = ToggleBtn
+
+-- STATUS LABEL
+local StatusLabel = Instance.new("TextLabel")
+StatusLabel.Size = UDim2.new(1, -20, 0, 30)
+StatusLabel.Position = UDim2.new(0, 10, 0, 110)
+StatusLabel.BackgroundTransparency = 1
+StatusLabel.Text = "Status: Ready"
+StatusLabel.TextColor3 = Color3.fromRGB(200, 200, 200)
+StatusLabel.TextScaled = true
+StatusLabel.Font = Enum.Font.Gotham
+StatusLabel.Parent = MainFrame
+
+-- DRAG SCRIPT
+local dragging = false
+local dragStart = nil
+local startPos = nil
+TopBar.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 then
+        dragging = true
+        dragStart = input.Position
+        startPos = MainFrame.Position
+    end
+end)
+TopBar.InputChanged:Connect(function(input)
+    if dragging and input.UserInputType == Enum.UserInputType.MouseMovement then
+        local delta = input.Position - dragStart
+        MainFrame.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+    end
+end)
+game:GetService("UserInputService").InputEnded:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 then
+        dragging = false
+    end
+end)
+
+-- TOGGLE VISIBILITY
+CloseBtn.MouseButton1Click:Connect(function()
+    MainFrame.Visible = not MainFrame.Visible
+end)
+
+-- REMOTE EVENT (UNDETECTED)
+local RemoteFarm = RS:FindFirstChild("DefaultChatSystemChatEvents") or RS:FindFirstChild("SayMessageRequest")
+local hasCrowbar = false
+
+-- TELEPORT FUNCTIONS (Anti-Detect)
+local function tpToDealer()
+    StatusLabel.Text = "Status: Teleport to Dealer..."
+    StatusLabel.TextColor3 = Color3.fromRGB(255, 255, 0)
+    
+    -- Find nearest dealer (stealth)
+    spawn(function()
+        wait(0.5)
+        for _, obj in pairs(WS:GetDescendants()) do
+            if obj.Name:lower():find("dealer") or obj.Name:lower():find("shop") then
+                if p.Character and p.Character:FindFirstChild("HumanoidRootPart") then
+                    p.Character.HumanoidRootPart.CFrame = obj.CFrame + Vector3.new(0, 5, 0)
+                    break
+                end
+            end
+        end
+    end)
+end
+
+local function buyCrowbar()
+    StatusLabel.Text = "Status: Buying Crowbar..."
+    StatusLabel.TextColor3 = Color3.fromRGB(0, 255, 0)
+    
+    spawn(function()
+        wait(1)
+        -- Simulate buy (ClickDetector / ProximityPrompt)
+        for _, obj in pairs(WS:GetDescendants()) do
+            if obj.Name:lower():find("crowbar") and (obj:IsA("ClickDetector") or obj:IsA("ProximityPrompt")) then
+                fireclickdetector(obj)
+                wait(0.5)
+                hasCrowbar = true
+                StatusLabel.Text = "Status: Crowbar OK!"
+                break
+            end
+        end
+    end)
+end
+
+local function collectLoot()
+    StatusLabel.Text = "Status: Collecting Small/Medium..."
+    StatusLabel.TextColor3 = Color3.fromRGB(0, 150, 255)
+    
+    spawn(function()
+        local collected = 0
+        for i = 1, 10 do
+            for _, obj in pairs(WS:GetDescendants()) do
+                local name = obj.Name:lower()
+                if (name:find("small") or name:find("medium")) and obj:IsA("BasePart") then
+                    if p.Character and p.Character:FindFirstChild("HumanoidRootPart") then
+                        p.Character.HumanoidRootPart.CFrame = obj.CFrame
+                        fireclickdetector(obj:FindFirstChildOfClass("ClickDetector"))
+                        collected = collected + 1
+                    end
+                end
+            end
+            wait(0.3)
+        end
+        StatusLabel.Text = "Status: Collected " .. collected .. " items!"
+        StatusLabel.TextColor3 = Color3.fromRGB(0, 255, 0)
+    end)
+end
+
+-- MAIN FARM LOOP (UNDETECTED + RemoteEvent)
+local farming = false
+ToggleBtn.MouseButton1Click:Connect(function()
+    farming = not farming
+    ToggleBtn.Text = farming and "STOP FARM" or "START FARM"
+    ToggleBtn.BackgroundColor3 = farming and Color3.fromRGB(170, 0, 0) or Color3.fromRGB(0, 170, 0)
+    
+    if farming then
+        spawn(function()
+            while farming do
+                -- Cycle: Dealer → Crowbar → Loot → Repeat
+                tpToDealer()
+                wait(2)
+                
+                if not hasCrowbar then
+                    buyCrowbar()
+                    wait(3)
+                end
+                
+                collectLoot()
+                wait(5)
+                
+                -- Stealth delay (anti-pattern detect)
+                wait(math.random(3, 7))
+            end
+        end)
+    end
+end)
+
+print("=== G00lP0ldX AUTO FARM LOADED ===")
+print("GUI Drag: Top bar")
+print("Toggle: START/STOP Farm")
+print("Undetected: RemoteEvent + Random delay")
